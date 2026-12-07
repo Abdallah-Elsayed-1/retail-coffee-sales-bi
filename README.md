@@ -57,7 +57,7 @@
   <li><b>Total Transactions & Volume:</b> 149K completed customer orders fulfilling 214K total units.</li>
   <li><b>Average Ticket Size (AOV):</b> $4.7 average spend per customer transaction.</li>
   <li><b>Basket Depth:</b> 1.44 average units purchased per transaction.</li>
-  <li><b>MoM Growth Rate:</b> +31.28% revenue surge ($166.49K increase) compared to preceding period.</li>
+  <li><b>MoM Growth Rate:</b> +31.77% peak month-over-month revenue growth, posted in May 2023.</li>
   <li><b>Sales Per Store:</b> $232.9K average baseline revenue across active locations.</li>
 </ul>
 
@@ -108,13 +108,15 @@
 <br />
 
 <h3>Stage 3: Core Dynamic DAX Expressions</h3>
-<p>Analytical calculations isolated in a dedicated measure table:</p>
+<p>Analytical calculations isolated in a dedicated <code>DAX measure</code> table, built over the <code>transaction</code> fact table with the <code>store</code>, <code>products</code>, <code>Fact_sales</code> and <code>Calender_date</code> dimensions:</p>
 <ul>
-  <li><code>Total Revenue</code> = <code>SUM(Fact_sales[toal_sales])</code></li>
-  <li><code>AVG Trans Value</code> = <code>DIVIDE([total revenu], [total transaction], 0)</code></li>
-  <li><code>AVG Quantity Per Trans</code> = <code>DIVIDE([Total Quantity Sold], [total transaction], 0)</code></li>
-  <li><code>MOM_change</code> = <code>[total revenu] - [Last month_Revenu]</code></li>
-  <li><code>MOM_PCT %</code> = <code>DIVIDE([MOM_change], [Last month_Revenu], 0)</code></li>
+  <li><code>Total Sales</code> = <code>SUMX(Fact_sales, Fact_sales[unit_price] * RELATED('transaction'[transaction_qty]))</code></li>
+  <li><code>total transaction</code> = <code>DISTINCTCOUNT('transaction'[transaction_id])</code></li>
+  <li><code>AVG Trans Value</code> = <code>DIVIDE([Total Sales], [total transaction])</code></li>
+  <li><code>AVG Quantity Per Trans</code> = <code>DIVIDE([Total Quantity Sold], [total transaction])</code></li>
+  <li><code>Last month_Revenu</code> = <code>CALCULATE([Total Sales], DATEADD(Calender_date[Date], -1, MONTH))</code></li>
+  <li><code>MOM_change</code> = <code>[Total Sales] - [Last month_Revenu]</code></li>
+  <li><code>MOM_PCT %</code> = <code>DIVIDE([MOM_change], [Last month_Revenu])</code></li>
 </ul>
 
 <br />
@@ -168,8 +170,8 @@
 <h2>💡 Strategic Recommendations & Insights</h2>
 <ol>
   <li><b>Beverage Volume Dominance:</b> Coffee and Tea drive the vast majority of store turnover ($270K and $196K respectively). Bundling baked goods ($82K) with morning brews represents a high-conversion cross-selling opportunity.</li>
-  <li><b>Even Branch Contribution:</b> Revenue is evenly distributed across Astoria (33.84%), Lower Manhattan (33.23%), and Hell's Kitchen (32.92%), proving brand equity is uniform across diverse commercial zones.</li>
-  <li><b>Growth Momentum Capitalization:</b> Sales accelerated steadily from January ($62K) to peak in June ($166K), indicating strong seasonal summer demand that warrants proactive inventory ramp-up.</li>
+  <li><b>Even Branch Contribution:</b> Revenue is evenly distributed across Hell's Kitchen (33.84%), Astoria (33.23%), and Lower Manhattan (32.92%), proving brand equity is uniform across diverse commercial zones.</li>
+  <li><b>Growth Momentum Capitalization:</b> Sales opened at $81K in January, dipped 6.77% in February, then climbed month over month from March to a June peak ($166K), indicating strong seasonal summer demand that warrants proactive inventory ramp-up.</li>
 </ol>
 
 <br />
@@ -178,9 +180,8 @@
 
 <h2>📂 Repository Architecture</h2>
 <pre>
-├── Data/                        # Retail transaction and calendar datasets
-├── Reports/                     # Coffee_Shop_Executive_Analytics.pbix
-├── Screenshots/                 # Multi-page dashboard interface views
+├── Coffee Shop Sales.xlsx       # Retail transaction dataset
+├── project_coffe shop.pbix      # Coffee_Shop_Executive_Analytics report file
 └── README.md                    # Project documentation
 </pre>
 
